@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MarketHub — Unified</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Work+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#16213E; --paper:#F4F2EC; --marigold:#F2A93B;
+    --coral:#E8593F; --teal:#1E7F72; --charcoal:#23262B;
+  }
+  body{ background:var(--paper); font-family:'Work Sans', sans-serif; color:var(--charcoal); }
+  .font-display{ font-family:'Fraunces', serif; }
+  .font-mono{ font-family:'Space Mono', monospace; }
+  .card-lift{ transition: transform .25s ease, box-shadow .25s ease; }
+  .card-lift:hover{ transform: translateY(-4px); box-shadow: 0 18px 30px -12px rgba(22,33,62,0.25); }
+  .btn-press:active{ transform: scale(0.96); }
+  ::-webkit-scrollbar{ width:8px; } ::-webkit-scrollbar-thumb{ background:var(--ink); border-radius:4px; }
+  .toast-in{ animation: toastIn .35s ease forwards; }
+  @keyframes toastIn{ from{ opacity:0; transform: translateY(-8px);} to{opacity:1; transform:translateY(0);} }
+  .cart-panel, .modal-panel{ transition: transform .3s cubic-bezier(.4,0,.2,1), opacity .3s ease; }
+  .sidebar-link.active{ background: var(--ink); color: var(--paper); }
+  .sidebar-link.active i{ color: var(--marigold); }
+  input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible{ outline: 2px solid var(--teal); outline-offset: 2px; }
+  .top-tab{ position:relative; padding:.6rem 1rem; font-size:.85rem; font-weight:600; border-radius:999px; transition:background .2s,color .2s; }
+  .top-tab.active{ background:var(--marigold); color:var(--ink); }
+  .top-tab:not(.active){ color:var(--paper); opacity:.8; }
+  .top-tab:not(.active):hover{ opacity:1; background:rgba(255,255,255,.1); }
+  .app-section{ display:none; }
+  .app-section.active{ display:block; }
+</style>
+</head>
+<body class="antialiased">
+
+<!-- ===================== TOP NAV (shared across whole app) ===================== -->
+<header class="sticky top-0 z-40 bg-[var(--ink)] text-[var(--paper)] shadow-lg">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-2 shrink-0">
+      <span class="w-9 h-9 rounded-full bg-[var(--marigold)] flex items-center justify-center">
+        <i class="fa-solid fa-store text-[var(--ink)] text-sm"></i>
+      </span>
+      <span class="font-display text-xl sm:text-2xl tracking-tight italic hidden sm:inline">MarketHub</span>
+    </div>
+
+    <nav class="flex items-center gap-1 sm:gap-2 bg-white/5 rounded-full p-1">
+      <button class="top-tab active" data-tab="store"><i class="fa-solid fa-basket-shopping mr-1.5"></i><span class="hidden xs:inline">Browse </span>Store</button>
+      <button class="top-tab" data-tab="seller"><i class="fa-solid fa-shop mr-1.5"></i>Seller<span class="hidden sm:inline"> Dashboard</span></button>
+      <button class="top-tab" data-tab="admin"><i class="fa-solid fa-shield-halved mr-1.5"></i>Admin<span class="hidden sm:inline"> Panel</span></button>
+    </nav>
+
+    <div class="flex items-center gap-3 shrink-0">
+      <button id="cart-toggle" class="relative w-10 h-10 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition btn-press">
+        <i class="fa-solid fa-basket-shopping"></i>
+        <span id="cart-count" class="absolute -top-1.5 -right-1.5 bg-[var(--coral)] text-white text-[11px] font-mono font-bold w-5 h-5 rounded-full flex items-center justify-center">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- =====================================================================
+     SECTION 1 — BROWSE STORE
+===================================================================== -->
+<section id="section-store" class="app-section active">
+
+  <section class="relative bg-[var(--ink)] text-[var(--paper)] overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 relative">
+      <div class="max-w-2xl">
+        <span class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-[var(--marigold)] mb-4">
+          <span class="w-1.5 h-1.5 rounded-full bg-[var(--marigold)]"></span> Open today, stall to stall
+        </span>
+        <h1 class="font-display text-3xl sm:text-5xl leading-[1.05] mb-4">Every stall,<br><span class="italic text-[var(--marigold)]">one basket.</span></h1>
+        <p class="text-[var(--paper)]/75 text-base mb-6 max-w-lg">Browse goods from every seller on the marketplace — all live from one shared database.</p>
+      </div>
+    </div>
+    <div class="absolute -right-16 -bottom-16 w-72 h-72 rounded-full bg-[var(--teal)]/20 blur-3xl"></div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-10 mb-4">
+    <div id="cat-filters" class="grid grid-cols-3 gap-3 sm:gap-4"></div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="flex items-end justify-between mb-6">
+      <div>
+        <p class="font-mono text-xs uppercase tracking-widest text-[var(--teal)] mb-1" id="grid-eyebrow">All stalls</p>
+        <h2 class="font-display text-2xl">Today's goods</h2>
+      </div>
+      <button id="clear-filter" class="hidden text-xs font-mono uppercase tracking-wide text-[var(--coral)] underline underline-offset-2">Clear filter</button>
+    </div>
+    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6"></div>
+    <p id="empty-state" class="hidden text-center text-[var(--charcoal)]/60 py-16 font-mono text-sm">No goods on this table — try another stall.</p>
+  </section>
+</section>
+
+<!-- =====================================================================
+     SECTION 2 — SELLER DASHBOARD
+===================================================================== -->
+<section id="section-seller" class="app-section">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
+      <div>
+        <h1 class="font-display text-2xl">Seller Dashboard</h1>
+        <p class="text-sm text-[var(--charcoal)]/60">Managing: <span id="seller-name-label" class="font-semibold"></span></p>
+      </div>
+      <select id="seller-switch" class="text-sm border border-black/15 rounded-full px-4 py-2 bg-white font-mono"></select>
+    </div>
+
+    <!-- Locked state -->
+    <div id="seller-locked" class="hidden bg-white rounded-xl border border-black/5 shadow-sm p-10 text-center">
+      <i class="fa-solid fa-lock text-3xl text-[var(--coral)] mb-4"></i>
+      <h2 class="font-display text-xl mb-2">This stall isn't approved yet</h2>
+      <p class="text-sm text-[var(--charcoal)]/60 max-w-md mx-auto">An admin needs to approve this seller in the Admin Panel before the dashboard unlocks. Try the Admin Panel tab and approve this seller.</p>
+    </div>
+
+    <!-- Unlocked dashboard -->
+    <div id="seller-unlocked" class="hidden">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+        <div class="card-lift bg-white rounded-xl p-6 shadow-sm border border-black/5">
+          <p class="text-xs font-mono uppercase tracking-wide text-[var(--charcoal)]/50 mb-1">Total Products</p>
+          <p id="stat-total-products" class="font-display text-3xl">0</p>
+        </div>
+        <div class="card-lift bg-white rounded-xl p-6 shadow-sm border border-black/5">
+          <p class="text-xs font-mono uppercase tracking-wide text-[var(--charcoal)]/50 mb-1">Orders Received</p>
+          <p id="stat-total-orders" class="font-display text-3xl">0</p>
+        </div>
+        <div class="card-lift bg-white rounded-xl p-6 shadow-sm border border-black/5">
+          <p class="text-xs font-mono uppercase tracking-wide text-[var(--charcoal)]/50 mb-1">Revenue</p>
+          <p id="stat-revenue" class="font-display text-3xl">$0.00</p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-display text-lg">Products</h2>
+        <button id="add-product-fab" class="px-4 py-2 rounded-full bg-[var(--ink)] text-[var(--paper)] text-sm font-semibold hover:brightness-110 transition btn-press">
+          <i class="fa-solid fa-plus mr-1"></i>Add Product
+        </button>
+      </div>
+      <div class="bg-white rounded-xl border border-black/5 shadow-sm overflow-x-auto mb-10">
+        <table class="w-full text-sm">
+          <thead><tr class="text-left border-b border-black/10 text-[var(--charcoal)]/50 font-mono text-xs uppercase">
+            <th class="px-5 py-3">Product</th><th class="px-5 py-3">Category</th><th class="px-5 py-3">Price</th><th class="px-5 py-3">Stock</th><th class="px-5 py-3 text-right">Actions</th>
+          </tr></thead>
+          <tbody id="products-tbody"></tbody>
+        </table>
+        <p id="products-empty" class="hidden text-center text-[var(--charcoal)]/50 font-mono text-sm py-10">No products yet — add your first one.</p>
+      </div>
+
+      <h2 class="font-display text-lg mb-4">Orders</h2>
+      <div id="seller-orders-list" class="space-y-3"></div>
+      <p id="seller-orders-empty" class="hidden text-center text-[var(--charcoal)]/50 font-mono text-sm py-10">No orders yet.</p>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     SECTION 3 — ADMIN PANEL
+===================================================================== -->
+<section id="section-admin" class="app-section">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <h1 class="font-display text-2xl mb-1">Admin Panel</h1>
+    <p class="text-sm text-[var(--charcoal)]/60 mb-6">Marketplace control — sellers, categories, activity.</p>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
+      <div class="card-lift bg-white rounded-xl p-6 shadow-sm border border-black/5">
+        <p class="text-xs font-mono uppercase tracking-wide text-[var(--charcoal)]/50 mb-1">Total Sellers</p>
+        <p id="stat-total-sellers" class="font-display text-3xl">0</p>
+      </div>
+      <div class="card-lift bg-white rounded-xl p-6 shadow-sm border border-black/5">
+        <p class="text-xs font-mono uppercase tracking-wide text-[var(--charcoal)]/50 mb-1">Pending Approvals</p>
+        <p id="stat-pending-sellers" class="font-display text-3xl">0</p>
+      </div>
+      <div class="card-lift bg-white rounded-xl p-6 shadow-sm border border-black/5">
+        <p class="text-xs font-mono uppercase tracking-wide text-[var(--charcoal)]/50 mb-1">Orders (marketplace-wide)</p>
+        <p id="stat-total-orders-admin" class="font-display text-3xl">0</p>
+      </div>
+    </div>
+
+    <h2 class="font-display text-lg mb-4">Sellers</h2>
+    <div class="bg-white rounded-xl border border-black/5 shadow-sm overflow-x-auto mb-10">
+      <table class="w-full text-sm">
+        <thead><tr class="text-left border-b border-black/10 text-[var(--charcoal)]/50 font-mono text-xs uppercase">
+          <th class="px-5 py-3">Seller</th><th class="px-5 py-3">Category</th><th class="px-5 py-3">Status</th><th class="px-5 py-3 text-right">Actions</th>
+        </tr></thead>
+        <tbody id="sellers-tbody"></tbody>
+      </table>
+    </div>
+
+    <h2 class="font-display text-lg mb-4">Categories</h2>
+    <form id="category-form" class="flex gap-2 mb-4 max-w-sm">
+      <input id="category-input" type="text" placeholder="New category name" class="flex-1 rounded-full border border-black/15 px-4 py-2 text-sm">
+      <button type="submit" class="px-4 py-2 rounded-full bg-[var(--ink)] text-[var(--paper)] text-sm font-semibold btn-press">Add</button>
+    </form>
+    <div id="categories-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-10"></div>
+
+    <h2 class="font-display text-lg mb-4">Recent activity</h2>
+    <div id="activity-list" class="bg-white rounded-xl p-6 shadow-sm border border-black/5 space-y-3 text-sm"></div>
+  </div>
+</section>
+
+<!-- ===================== CART DRAWER ===================== -->
+<div id="cart-overlay" class="fixed inset-0 bg-black/40 z-40 hidden opacity-0 transition-opacity duration-300"></div>
+<aside id="cart-panel" class="cart-panel fixed top-0 right-0 h-full w-full sm:w-[420px] bg-[var(--paper)] z-50 shadow-2xl translate-x-full flex flex-col">
+  <div class="flex items-center justify-between px-6 py-5 border-b border-black/10 bg-[var(--ink)] text-[var(--paper)]">
+    <h3 class="font-display text-xl">Your basket</h3>
+    <button id="cart-close" class="w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div id="cart-items" class="flex-1 overflow-y-auto px-6 py-4 space-y-4"></div>
+  <p id="cart-empty" class="hidden text-center text-[var(--charcoal)]/50 font-mono text-sm py-10">Your basket is empty.</p>
+  <div class="border-t border-black/10 px-6 py-5 bg-white">
+    <div class="flex items-center justify-between mb-4 font-mono">
+      <span class="text-sm text-[var(--charcoal)]/60">Subtotal</span>
+      <span id="cart-total" class="text-xl font-bold">$0.00</span>
+    </div>
+    <button id="checkout-btn" class="w-full py-3 rounded-full bg-[var(--teal)] text-white font-semibold text-sm hover:brightness-105 transition btn-press disabled:opacity-40 disabled:cursor-not-allowed">
+      Place order <i class="fa-solid fa-arrow-right ml-1 text-xs"></i>
+    </button>
+  </div>
+</aside>
+
+<!-- ===================== PRODUCT MODAL (add/edit) ===================== -->
+<div id="product-modal-overlay" class="fixed inset-0 bg-black/50 z-50 hidden opacity-0 transition-opacity duration-300 flex items-center justify-center p-4">
+  <div id="product-modal-panel" class="modal-panel relative bg-white rounded-2xl w-full max-w-md shadow-2xl scale-95 opacity-0 max-h-full overflow-y-auto">
+    <button id="product-modal-close" class="absolute top-4 right-4 w-9 h-9 rounded-full hover:bg-black/5 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+    <form id="product-form" class="p-6 pt-7 space-y-4">
+      <h3 id="product-modal-title" class="font-display text-xl mb-2">Add Product</h3>
+      <div><label class="block text-xs font-mono uppercase text-[var(--charcoal)]/60 mb-1.5">Name</label>
+        <input id="pf-name" required class="w-full rounded-lg border border-black/15 px-3.5 py-2.5 text-sm"></div>
+      <div><label class="block text-xs font-mono uppercase text-[var(--charcoal)]/60 mb-1.5">Category</label>
+        <select id="pf-category" class="w-full rounded-lg border border-black/15 px-3.5 py-2.5 text-sm"></select></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="block text-xs font-mono uppercase text-[var(--charcoal)]/60 mb-1.5">Price ($)</label>
+          <input id="pf-price" type="number" step="0.01" min="0" required class="w-full rounded-lg border border-black/15 px-3.5 py-2.5 text-sm"></div>
+        <div><label class="block text-xs font-mono uppercase text-[var(--charcoal)]/60 mb-1.5">Stock</label>
+          <input id="pf-stock" type="number" min="0" required class="w-full rounded-lg border border-black/15 px-3.5 py-2.5 text-sm"></div>
+      </div>
+      <div><label class="block text-xs font-mono uppercase text-[var(--charcoal)]/60 mb-1.5">Description</label>
+        <textarea id="pf-description" rows="2" class="w-full rounded-lg border border-black/15 px-3.5 py-2.5 text-sm"></textarea></div>
+      <input type="hidden" id="pf-edit-id">
+      <div class="flex gap-3 pt-1">
+        <button type="button" id="product-modal-cancel" class="flex-1 px-5 py-2.5 rounded-full border border-black/10 text-sm font-semibold hover:bg-black/5 btn-press">Cancel</button>
+        <button type="submit" class="flex-1 px-5 py-2.5 rounded-full bg-[var(--ink)] text-[var(--paper)] text-sm font-semibold hover:brightness-110 btn-press">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- toast -->
+<div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] bg-[var(--ink)] text-[var(--paper)] px-5 py-3 rounded-full text-sm font-medium shadow-xl items-center gap-2">
+  <i class="fa-solid fa-circle-check text-[var(--marigold)]"></i><span id="toast-text"></span>
+</div>
+
+<script>
+/* =========================================================================
+   SHARED DATABASE — every section (Store / Seller / Admin) reads and
+   writes the SAME localStorage record, so changes in one place are
+   immediately reflected in the others.
+========================================================================= */
+const DB_KEY = 'markethub_db_v1';
+
+function seedDB(){
+  return {
+    categories: ['Electronics', 'Fashion', 'Home'],
+    sellers: [
+      { id: 1, name: 'Aria Audio Co.', category: 'Electronics', applied: 'Jul 02, 2026', status: 'approved' },
+      { id: 2, name: 'Field & Fold',   category: 'Fashion',     applied: 'Jul 14, 2026', status: 'pending'  },
+      { id: 3, name: 'Hearth & Kiln',  category: 'Home',        applied: 'Jul 20, 2026', status: 'pending'  },
+    ],
+    products: [
+      { id: 1, sellerId: 1, title: "Wireless Noise-Cancelling Headphones", price: 89.99, category: "Electronics", img: "https://picsum.photos/seed/markethub1/500/400", stock: 14, description: "Over-ear headphones with active noise cancellation and 30-hour battery life." },
+      { id: 2, sellerId: 1, title: "Smart Fitness Watch, Series 4", price: 129.00, category: "Electronics", img: "https://picsum.photos/seed/markethub2/500/400", stock: 6, description: "Tracks heart rate, sleep, and 20+ workout modes with an always-on display." },
+      { id: 3, sellerId: 2, title: "Oversized Linen Shirt", price: 45.00, category: "Fashion", img: "https://picsum.photos/seed/markethub4/500/400", stock: 22, description: "Breathable, garment-washed linen cut for a relaxed drape." },
+      { id: 4, sellerId: 2, title: "Suede Ankle Boots", price: 74.99, category: "Fashion", img: "https://picsum.photos/seed/markethub5/500/400", stock: 3, description: "Hand-finished suede boots on a stacked leather heel." },
+      { id: 5, sellerId: 3, title: "Ceramic Pour-Over Coffee Set", price: 52.00, category: "Home", img: "https://picsum.photos/seed/markethub7/500/400", stock: 9, description: "A hand-thrown ceramic dripper, matching mug, and reusable filter." },
+      { id: 6, sellerId: 3, title: "Handwoven Wool Throw Blanket", price: 64.50, category: "Home", img: "https://picsum.photos/seed/markethub8/500/400", stock: 11, description: "A heavyweight wool throw finished with a hand-knotted fringe." },
+    ],
+    orders: [],
+    activity: [
+      { icon: 'fa-store', text: 'Marketplace initialized', time: 'earlier' },
+    ],
+    nextProductId: 7,
+    nextOrderNum: 100001,
+  };
+}
+
+function loadDB(){
+  try {
+    const raw = localStorage.getItem(DB_KEY);
+    if (!raw) { const fresh = seedDB(); localStorage.setItem(DB_KEY, JSON.stringify(fresh)); return fresh; }
+    return JSON.parse(raw);
+  } catch(e){ const fresh = seedDB(); localStorage.setItem(DB_KEY, JSON.stringify(fresh)); return fresh; }
+}
+function saveDB(db){ localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+
+let db = loadDB();
+let cart = [];
+let activeCategory = null;
+let currentSellerId = 1; // which seller "is logged in" to the Seller Dashboard demo
+
+const catColor = { Electronics: "var(--teal)", Fashion: "var(--coral)", Home: "var(--marigold)" };
+
+function logActivity(icon, text){
+  db.activity.unshift({ icon, text, time: 'just now' });
+  db.activity = db.activity.slice(0, 8);
+}
+
+function showToast(msg){
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-text').textContent = msg;
+  toast.classList.remove('hidden'); toast.style.display = 'flex';
+  toast.classList.remove('toast-in'); void toast.offsetWidth; toast.classList.add('toast-in');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => { toast.classList.add('hidden'); }, 2200);
+}
+
+/* =========================================================================
+   TOP NAVIGATION — tab switching
+========================================================================= */
+document.querySelectorAll('.top-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.top-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.app-section').forEach(s => s.classList.remove('active'));
+    document.getElementById(`section-${btn.dataset.tab}`).classList.add('active');
+    if (btn.dataset.tab === 'seller') renderSeller();
+    if (btn.dataset.tab === 'admin') renderAdmin();
+    if (btn.dataset.tab === 'store') renderStore();
+  });
+});
+
+/* =========================================================================
+   STORE SECTION
+========================================================================= */
+function renderCatFilters(){
+  const wrap = document.getElementById('cat-filters');
+  wrap.innerHTML = db.categories.map(cat => `
+    <button class="cat-filter card-lift bg-white rounded-xl p-4 sm:p-5 text-left shadow-sm border border-black/5" data-cat="${cat}">
+      <i class="fa-solid fa-tag mb-2" style="color:${catColor[cat] || 'var(--ink)'}"></i>
+      <p class="font-display text-sm sm:text-base">${cat}</p>
+    </button>
+  `).join('');
+  wrap.querySelectorAll('.cat-filter').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeCategory = btn.dataset.cat;
+      document.getElementById('grid-eyebrow').textContent = `Stall — ${activeCategory}`;
+      document.getElementById('clear-filter').classList.remove('hidden');
+      renderProductGrid();
+    });
+  });
+}
+document.getElementById('clear-filter').addEventListener('click', () => {
+  activeCategory = null;
+  document.getElementById('grid-eyebrow').textContent = 'All stalls';
+  document.getElementById('clear-filter').classList.add('hidden');
+  renderProductGrid();
+});
+
+function sellerName(id){ const s = db.sellers.find(s => s.id === id); return s ? s.name : 'Unknown seller'; }
+
+function productCardHTML(p){
+  const outOfStock = p.stock === 0;
+  return `
+    <div class="product-card card-lift bg-white rounded-xl overflow-hidden border border-black/5 shadow-sm flex flex-col">
+      <div class="relative">
+        <img src="${p.img}" alt="${p.title}" class="w-full h-44 object-cover ${outOfStock ? 'opacity-60' : ''}" loading="lazy">
+        <span class="absolute top-3 left-3 text-[10px] font-mono uppercase tracking-wide px-2.5 py-1 rounded-full text-white" style="background:${catColor[p.category] || 'var(--ink)'}">${p.category}</span>
+        ${outOfStock ? `<span class="absolute top-3 right-3 text-[10px] font-mono uppercase tracking-wide px-2.5 py-1 rounded-full text-white bg-[var(--charcoal)]/80">Sold out</span>` : ''}
+      </div>
+      <div class="p-4 flex flex-col flex-1">
+        <h3 class="font-display text-[15px] leading-snug mb-1 flex-1">${p.title}</h3>
+        <p class="text-xs text-[var(--charcoal)]/55 mb-3"><i class="fa-solid fa-shop text-[10px] mr-1"></i>${sellerName(p.sellerId)}</p>
+        <div class="flex items-center justify-between">
+          <span class="font-mono font-bold text-lg">$${p.price.toFixed(2)}</span>
+          <button class="add-to-cart-btn btn-press w-9 h-9 rounded-full text-white flex items-center justify-center transition ${outOfStock ? 'opacity-40 cursor-not-allowed' : 'hover:brightness-105'}" style="background:var(--ink)" data-id="${p.id}" ${outOfStock ? 'disabled' : ''}>
+            <i class="fa-solid fa-plus text-xs"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderProductGrid(){
+  const grid = document.getElementById('product-grid');
+  const list = db.products.filter(p => !activeCategory || p.category === activeCategory);
+  grid.innerHTML = list.map(productCardHTML).join('');
+  document.getElementById('empty-state').classList.toggle('hidden', list.length > 0);
+  grid.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+    btn.addEventListener('click', () => { if (!btn.disabled) addToCart(parseInt(btn.dataset.id)); });
+  });
+}
+
+function renderStore(){ renderCatFilters(); renderProductGrid(); }
+
+/* ---------- Cart ---------- */
+function addToCart(id){
+  const product = db.products.find(p => p.id === id);
+  if (!product) return;
+  const existing = cart.find(c => c.id === id);
+  if (existing) { if (existing.qty < product.stock) existing.qty += 1; }
+  else cart.push({ id: product.id, qty: 1 });
+  renderCart();
+  showToast(`${product.title} added to basket`);
+}
+function changeQty(id, delta){
+  const item = cart.find(c => c.id === id);
+  const product = db.products.find(p => p.id === id);
+  if (!item || !product) return;
+  item.qty = Math.min(product.stock, item.qty + delta);
+  if (item.qty <= 0) cart = cart.filter(c => c.id !== id);
+  renderCart();
+}
+function removeFromCart(id){ cart = cart.filter(c => c.id !== id); renderCart(); }
+
+function renderCart(){
+  const cartItemsEl = document.getElementById('cart-items');
+  const cartEmptyEl = document.getElementById('cart-empty');
+  const cartTotalEl = document.getElementById('cart-total');
+  const checkoutBtn = document.getElementById('checkout-btn');
+  const cartCountEl = document.getElementById('cart-count');
+
+  const enriched = cart.map(c => ({ ...c, product: db.products.find(p => p.id === c.id) })).filter(c => c.product);
+  cartCountEl.textContent = enriched.reduce((s, c) => s + c.qty, 0);
+  cartEmptyEl.classList.toggle('hidden', enriched.length > 0);
+  checkoutBtn.disabled = enriched.length === 0;
+
+  cartItemsEl.innerHTML = enriched.map(c => `
+    <div class="flex gap-3 items-center bg-white rounded-lg p-3 border border-black/5">
+      <img src="${c.product.img}" class="w-16 h-16 rounded-md object-cover shrink-0">
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-medium truncate">${c.product.title}</p>
+        <p class="text-xs text-[var(--charcoal)]/50 mb-1">${sellerName(c.product.sellerId)}</p>
+        <div class="flex items-center gap-2">
+          <button class="qty-btn w-6 h-6 rounded-full border border-black/15 text-xs hover:bg-black/5" data-id="${c.id}" data-delta="-1">−</button>
+          <span class="font-mono text-xs w-4 text-center">${c.qty}</span>
+          <button class="qty-btn w-6 h-6 rounded-full border border-black/15 text-xs hover:bg-black/5" data-id="${c.id}" data-delta="1">+</button>
+        </div>
+      </div>
+      <div class="flex flex-col items-end gap-1.5 shrink-0">
+        <span class="font-mono text-sm font-bold">$${(c.product.price * c.qty).toFixed(2)}</span>
+        <button class="remove-btn text-[var(--coral)] text-xs hover:underline" data-id="${c.id}"><i class="fa-regular fa-trash-can"></i> Remove</button>
+      </div>
+    </div>
+  `).join('');
+
+  cartItemsEl.querySelectorAll('.qty-btn').forEach(b => b.addEventListener('click', () => changeQty(parseInt(b.dataset.id), parseInt(b.dataset.delta))));
+  cartItemsEl.querySelectorAll('.remove-btn').forEach(b => b.addEventListener('click', () => removeFromCart(parseInt(b.dataset.id))));
+
+  const total = enriched.reduce((s, c) => s + c.product.price * c.qty, 0);
+  cartTotalEl.textContent = `$${total.toFixed(2)}`;
+}
+
+const cartOverlay = document.getElementById('cart-overlay');
+const cartPanel = document.getElementById('cart-panel');
+function openCart(){
+  cartOverlay.classList.remove('hidden');
+  requestAnimationFrame(() => { cartOverlay.classList.remove('opacity-0'); cartPanel.classList.remove('translate-x-full'); });
+}
+function closeCart(){
+  cartOverlay.classList.add('opacity-0'); cartPanel.classList.add('translate-x-full');
+  setTimeout(() => cartOverlay.classList.add('hidden'), 300);
+}
+document.getElementById('cart-toggle').addEventListener('click', openCart);
+document.getElementById('cart-close').addEventListener('click', closeCart);
+cartOverlay.addEventListener('click', (e) => { if (e.target === cartOverlay) closeCart(); });
+
+document.getElementById('checkout-btn').addEventListener('click', () => {
+  const enriched = cart.map(c => ({ ...c, product: db.products.find(p => p.id === c.id) })).filter(c => c.product);
+  if (enriched.length === 0) return;
+
+  // Decrement stock
+  enriched.forEach(c => { c.product.stock = Math.max(0, c.product.stock - c.qty); });
+
+  const total = enriched.reduce((s, c) => s + c.product.price * c.qty, 0);
+  const order = {
+    id: `MH-${db.nextOrderNum++}`,
+    date: new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }),
+    items: enriched.map(c => ({ productId: c.id, title: c.product.title, sellerId: c.product.sellerId, qty: c.qty, price: c.product.price })),
+    total, status: 'Processing',
+  };
+  db.orders.unshift(order);
+  logActivity('fa-basket-shopping', `New order ${order.id} placed ($${total.toFixed(2)})`);
+  saveDB(db);
+
+  cart = [];
+  renderCart();
+  renderProductGrid();
+  closeCart();
+  showToast(`Order ${order.id} placed!`);
+});
+
+/* =========================================================================
+   SELLER DASHBOARD SECTION
+========================================================================= */
+function populateSellerSwitch(){
+  const sel = document.getElementById('seller-switch');
+  sel.innerHTML = db.sellers.map(s => `<option value="${s.id}" ${s.id === currentSellerId ? 'selected' : ''}>${s.name} (${s.status})</option>`).join('');
+}
+document.getElementById('seller-switch').addEventListener('change', (e) => {
+  currentSellerId = parseInt(e.target.value);
+  renderSeller();
+});
+
+function renderSeller(){
+  populateSellerSwitch();
+  const seller = db.sellers.find(s => s.id === currentSellerId);
+  document.getElementById('seller-name-label').textContent = seller ? seller.name : '—';
+
+  const locked = seller ? seller.status !== 'approved' : true;
+  document.getElementById('seller-locked').classList.toggle('hidden', !locked);
+  document.getElementById('seller-unlocked').classList.toggle('hidden', locked);
+  if (locked) return;
+
+  const myProducts = db.products.filter(p => p.sellerId === currentSellerId);
+  const myOrders = db.orders
+    .map(o => ({ ...o, items: o.items.filter(i => i.sellerId === currentSellerId) }))
+    .filter(o => o.items.length > 0);
+
+  document.getElementById('stat-total-products').textContent = myProducts.length;
+  document.getElementById('stat-total-orders').textContent = myOrders.length;
+  const revenue = myOrders.reduce((s, o) => s + o.items.reduce((s2, i) => s2 + i.price * i.qty, 0), 0);
+  document.getElementById('stat-revenue').textContent = `$${revenue.toFixed(2)}`;
+
+  const tbody = document.getElementById('products-tbody');
+  document.getElementById('products-empty').classList.toggle('hidden', myProducts.length > 0);
+  tbody.innerHTML = myProducts.map(p => `
+    <tr data-id="${p.id}">
+      <td class="px-5 py-4 font-medium">${p.title}</td>
+      <td class="px-5 py-4 text-[var(--charcoal)]/70">${p.category}</td>
+      <td class="px-5 py-4 font-mono">$${p.price.toFixed(2)}</td>
+      <td class="px-5 py-4">${p.stock}</td>
+      <td class="px-5 py-4 text-right space-x-2 whitespace-nowrap">
+        <button class="edit-btn text-xs font-semibold px-3 py-1.5 rounded-full border border-black/10 hover:bg-black/5 btn-press"><i class="fa-solid fa-pen text-[var(--teal)] mr-1"></i>Edit</button>
+        <button class="delete-btn text-xs font-semibold px-3 py-1.5 rounded-full border border-black/10 hover:bg-black/5 btn-press"><i class="fa-solid fa-trash text-[var(--coral)] mr-1"></i>Delete</button>
+      </td>
+    </tr>
+  `).join('');
+  tbody.querySelectorAll('.delete-btn').forEach(btn => btn.addEventListener('click', (e) => {
+    const id = Number(e.target.closest('tr').dataset.id);
+    db.products = db.products.filter(p => p.id !== id);
+    logActivity('fa-trash', `Product deleted by ${seller.name}`);
+    saveDB(db); renderSeller(); renderStore();
+    showToast('Product deleted');
+  }));
+  tbody.querySelectorAll('.edit-btn').forEach(btn => btn.addEventListener('click', (e) => {
+    const id = Number(e.target.closest('tr').dataset.id);
+    openProductModal(db.products.find(p => p.id === id));
+  }));
+
+  const ordersList = document.getElementById('seller-orders-list');
+  document.getElementById('seller-orders-empty').classList.toggle('hidden', myOrders.length > 0);
+  ordersList.innerHTML = myOrders.map(o => `
+    <div class="border border-black/10 rounded-lg p-4 bg-white">
+      <div class="flex items-center justify-between mb-2">
+        <span class="font-mono text-sm font-bold">${o.id}</span>
+        <span class="text-[10px] font-mono uppercase tracking-wide px-2.5 py-1 rounded-full text-white" style="background:var(--marigold)">${o.status}</span>
+      </div>
+      <p class="text-xs text-[var(--charcoal)]/50 mb-2">${o.date}</p>
+      <p class="text-sm text-[var(--charcoal)]/75">${o.items.map(i => `${i.title} ×${i.qty}`).join(', ')}</p>
+    </div>
+  `).join('');
+}
+
+/* ---------- Add/Edit product modal ---------- */
+const productModalOverlay = document.getElementById('product-modal-overlay');
+const productModalPanel = document.getElementById('product-modal-panel');
+function populateCategorySelect(){
+  document.getElementById('pf-category').innerHTML = db.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+}
+function openProductModal(existing){
+  populateCategorySelect();
+  document.getElementById('product-form').reset();
+  document.getElementById('product-modal-title').textContent = existing ? 'Edit Product' : 'Add Product';
+  document.getElementById('pf-edit-id').value = existing ? existing.id : '';
+  if (existing){
+    document.getElementById('pf-name').value = existing.title;
+    document.getElementById('pf-category').value = existing.category;
+    document.getElementById('pf-price').value = existing.price;
+    document.getElementById('pf-stock').value = existing.stock;
+    document.getElementById('pf-description').value = existing.description || '';
+  }
+  productModalOverlay.classList.remove('hidden');
+  requestAnimationFrame(() => { productModalOverlay.classList.remove('opacity-0'); productModalPanel.classList.remove('scale-95', 'opacity-0'); });
+}
+function closeProductModal(){
+  productModalOverlay.classList.add('opacity-0'); productModalPanel.classList.add('scale-95', 'opacity-0');
+  setTimeout(() => productModalOverlay.classList.add('hidden'), 250);
+}
+document.getElementById('add-product-fab').addEventListener('click', () => openProductModal(null));
+document.getElementById('product-modal-close').addEventListener('click', closeProductModal);
+document.getElementById('product-modal-cancel').addEventListener('click', closeProductModal);
+productModalOverlay.addEventListener('click', (e) => { if (e.target === productModalOverlay) closeProductModal(); });
+
+document.getElementById('product-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const editId = document.getElementById('pf-edit-id').value;
+  const name = document.getElementById('pf-name').value.trim();
+  const category = document.getElementById('pf-category').value;
+  const price = parseFloat(document.getElementById('pf-price').value) || 0;
+  const stock = parseInt(document.getElementById('pf-stock').value) || 0;
+  const description = document.getElementById('pf-description').value.trim();
+  const seller = db.sellers.find(s => s.id === currentSellerId);
+
+  if (editId){
+    const p = db.products.find(p => p.id === Number(editId));
+    if (p){ p.title = name; p.category = category; p.price = price; p.stock = stock; p.description = description; }
+    logActivity('fa-pen', `${seller.name} updated "${name}"`);
+    showToast(`"${name}" updated`);
+  } else {
+    db.products.push({
+      id: db.nextProductId++, sellerId: currentSellerId, title: name, category, price, stock, description,
+      img: `https://picsum.photos/seed/mh${Date.now()}/500/400`,
+    });
+    logActivity('fa-plus', `${seller.name} added "${name}"`);
+    showToast(`"${name}" added — now live in the store`);
+  }
+  saveDB(db);
+  closeProductModal();
+  renderSeller();
+  renderStore();
+});
+
+/* =========================================================================
+   ADMIN PANEL SECTION
+========================================================================= */
+const sellerStatusStyle = {
+  pending: 'background:rgba(242,169,59,.15); color:var(--marigold); border:1px solid var(--marigold)',
+  approved: 'background:var(--teal); color:white;',
+  rejected: 'background:var(--coral); color:white;',
+};
+
+function renderAdmin(){
+  document.getElementById('stat-total-sellers').textContent = db.sellers.length;
+  document.getElementById('stat-pending-sellers').textContent = db.sellers.filter(s => s.status === 'pending').length;
+  document.getElementById('stat-total-orders-admin').textContent = db.orders.length;
+
+  const tbody = document.getElementById('sellers-tbody');
+  tbody.innerHTML = db.sellers.map(s => `
+    <tr data-id="${s.id}">
+      <td class="px-5 py-4 font-medium">${s.name}</td>
+      <td class="px-5 py-4 text-[var(--charcoal)]/70">${s.category}</td>
+      <td class="px-5 py-4"><span class="text-[10px] font-mono uppercase tracking-wide px-2.5 py-1 rounded-full" style="${sellerStatusStyle[s.status]}">${s.status}</span></td>
+      <td class="px-5 py-4 text-right space-x-2 whitespace-nowrap">
+        ${s.status === 'pending' ? `
+          <button class="approve-btn text-xs font-semibold px-3 py-1.5 rounded-full border border-black/10 hover:bg-black/5 btn-press"><i class="fa-solid fa-check text-[var(--teal)] mr-1"></i>Approve</button>
+          <button class="reject-btn text-xs font-semibold px-3 py-1.5 rounded-full border border-black/10 hover:bg-black/5 btn-press"><i class="fa-solid fa-xmark text-[var(--coral)] mr-1"></i>Reject</button>
+        ` : `<span class="text-xs text-[var(--charcoal)]/40 font-mono">reviewed</span>`}
+      </td>
+    </tr>
+  `).join('');
+
+  tbody.querySelectorAll('.approve-btn').forEach(btn => btn.addEventListener('click', (e) => {
+    const id = Number(e.target.closest('tr').dataset.id);
+    const seller = db.sellers.find(s => s.id === id);
+    seller.status = 'approved';
+    logActivity('fa-check', `${seller.name} was approved`);
+    saveDB(db); renderAdmin(); renderSeller();
+    showToast(`${seller.name} approved — dashboard unlocked`);
+  }));
+  tbody.querySelectorAll('.reject-btn').forEach(btn => btn.addEventListener('click', (e) => {
+    const id = Number(e.target.closest('tr').dataset.id);
+    const seller = db.sellers.find(s => s.id === id);
+    seller.status = 'rejected';
+    logActivity('fa-xmark', `${seller.name} was rejected`);
+    saveDB(db); renderAdmin(); renderSeller();
+    showToast(`${seller.name} rejected`);
+  }));
+
+  const grid = document.getElementById('categories-grid');
+  grid.innerHTML = db.categories.map(cat => `
+    <div class="card-lift flex items-center justify-between bg-white rounded-xl px-5 py-4 shadow-sm border border-black/5">
+      <span class="font-display text-base">${cat}</span>
+      <button class="remove-cat-btn w-8 h-8 rounded-full hover:bg-[var(--coral)]/10 btn-press" data-cat="${cat}"><i class="fa-solid fa-trash text-[var(--coral)] text-xs"></i></button>
+    </div>
+  `).join('');
+  grid.querySelectorAll('.remove-cat-btn').forEach(btn => btn.addEventListener('click', () => {
+    const cat = btn.dataset.cat;
+    db.categories = db.categories.filter(c => c !== cat);
+    logActivity('fa-tag', `${cat} category was removed`);
+    saveDB(db); renderAdmin(); renderStore();
+    showToast(`"${cat}" removed`);
+  }));
+
+  document.getElementById('activity-list').innerHTML = db.activity.map(a => `
+    <div class="flex items-center gap-3 py-1.5">
+      <span class="w-8 h-8 rounded-full bg-[var(--paper)] flex items-center justify-center shrink-0"><i class="fa-solid ${a.icon} text-xs text-[var(--charcoal)]/60"></i></span>
+      <p class="flex-1 text-[var(--charcoal)]/80">${a.text}</p>
+      <span class="text-xs text-[var(--charcoal)]/40 font-mono shrink-0">${a.time}</span>
+    </div>
+  `).join('');
+}
+
+document.getElementById('category-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const input = document.getElementById('category-input');
+  const name = input.value.trim();
+  if (!name) return;
+  if (db.categories.some(c => c.toLowerCase() === name.toLowerCase())){ showToast(`"${name}" already exists`); return; }
+  db.categories.push(name);
+  logActivity('fa-tag', `${name} category was added`);
+  saveDB(db); renderAdmin(); renderStore();
+  showToast(`"${name}" added`);
+  input.value = '';
+});
+
+/* =========================================================================
+   INIT
+========================================================================= */
+renderStore();
+renderCart();
+</script>
+
+</body>
+</html>
